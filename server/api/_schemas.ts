@@ -32,7 +32,6 @@ export const semesterPeriodsUpdateSchema = z.object({
 
 export const sksSettingsCreateSchema = z.object({
 	durationPerSks: z.number().int().min(1),
-	autoConflictDetection: z.boolean(),
 	activeDays: z.array(z.string()).optional(),
 	dayStartTime: z.string().min(1),
 	dayEndTime: z.string().min(1),
@@ -41,7 +40,6 @@ export const sksSettingsCreateSchema = z.object({
 
 export const sksSettingsUpdateSchema = z.object({
 	durationPerSks: z.number().int().min(1).optional(),
-	autoConflictDetection: z.boolean().optional(),
 	activeDays: z.array(z.string()).optional(),
 	dayStartTime: z.string().min(1).optional(),
 	dayEndTime: z.string().min(1).optional(),
@@ -78,7 +76,6 @@ export const scheduleSlotsCreateSchema = z.object({
 	courseId: z.string().min(1),
 	lecturerName: z.string().min(1),
 	roomId: z.string().min(1),
-	roomName: z.string().min(1),
 	day: z.enum([
 		"Monday",
 		"Tuesday",
@@ -89,15 +86,12 @@ export const scheduleSlotsCreateSchema = z.object({
 		"Sunday",
 	]),
 	timeSlot: z.string().min(1),
-	hasConflict: z.boolean().optional(),
-	conflictReason: z.string().nullable().optional(),
 });
 
 export const scheduleSlotsUpdateSchema = z.object({
 	courseId: z.string().min(1).optional(),
 	lecturerName: z.string().min(1).optional(),
 	roomId: z.string().min(1).optional(),
-	roomName: z.string().min(1).optional(),
 	day: z
 		.enum([
 			"Monday",
@@ -110,6 +104,4 @@ export const scheduleSlotsUpdateSchema = z.object({
 		])
 		.optional(),
 	timeSlot: z.string().min(1).optional(),
-	hasConflict: z.boolean().optional(),
-	conflictReason: z.string().nullable().optional(),
 });

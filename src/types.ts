@@ -18,7 +18,6 @@ export interface SemesterPeriod {
 
 export interface SksSettings {
 	durationPerSks: number;
-	autoConflictDetection: boolean;
 	activeDays?: DayOfWeek[];
 	dayStartTime?: string;
 	dayEndTime?: string;
@@ -60,6 +59,4 @@ export interface ScheduleSlot {
 	roomName: string;
 	day: DayOfWeek;
 	timeSlot: string;
-	hasConflict?: boolean;
-	conflictReason?: string;
 }

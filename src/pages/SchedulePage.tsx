@@ -111,7 +111,6 @@ export function SchedulePage() {
 		scheduleSlots,
 		setScheduleSlots,
 		rooms,
-		sksSettings,
 		days,
 		timeSlots,
 		setSelectedExpandedDraft,

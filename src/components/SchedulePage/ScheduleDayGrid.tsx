@@ -121,7 +121,10 @@ export const ScheduleDayGrid: React.FC<ScheduleDayGridProps> = ({
 					return ourStart < theirEnd && theirStart < ourEnd;
 				});
 				if (conflictingSlot) {
-					return `${activeDraftItem.assignedLecturerName} is already scheduled in ${conflictingSlot.roomName} at this time`;
+					const conflictRoomName =
+						gridRooms.find((r) => r.id === conflictingSlot.roomId)?.name ??
+						"Unknown room";
+					return `${activeDraftItem.assignedLecturerName} is already scheduled in ${conflictRoomName} at this time`;
 				}
 			}
 

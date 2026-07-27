@@ -1,5 +1,4 @@
 import {
-	boolean,
 	foreignKey,
 	integer,
 	jsonb,
@@ -43,9 +42,6 @@ export const sksSettings = pgTable(
 	{
 		id: serial("id").primaryKey(),
 		durationPerSks: integer("duration_per_sks").notNull().default(50),
-		autoConflictDetection: boolean("auto_conflict_detection")
-			.notNull()
-			.default(true),
 		activeDays: jsonb("active_days")
 			.$type<string[]>()
 			.default(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]),
@@ -98,11 +94,8 @@ export const scheduleSlots = pgTable(
 		courseId: text("course_id").notNull(),
 		lecturerName: text("lecturer_name").notNull(),
 		roomId: text("room_id").notNull(),
-		roomName: text("room_name").notNull(),
 		day: dayOfWeekEnum("day").notNull(),
 		timeSlot: text("time_slot").notNull(),
-		hasConflict: boolean("has_conflict"),
-		conflictReason: text("conflict_reason"),
 	},
 	(table) => [
 		foreignKey({
@@ -114,6 +107,11 @@ export const scheduleSlots = pgTable(
 			columns: [table.lecturerName],
 			foreignColumns: [lecturers.name],
 			name: "slots_lecturer_fk",
+		}).onDelete("cascade"),
+		foreignKey({
+			columns: [table.roomId],
+			foreignColumns: [rooms.id],
+			name: "slots_room_fk",
 		}).onDelete("cascade"),
 	],
 );

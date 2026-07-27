@@ -17,20 +17,12 @@ export const SlottedCourseCard: React.FC<SlottedCourseCardProps> = ({
 
 	return (
 		<div
-			className={`p-2 rounded border transition-all text-left relative group h-full ${
-				slot.hasConflict
-					? "bg-[#ffdad6] border-[#ba1a1a] text-[#93000a]"
-					: "text-[#191c1e] hover:border-[#002045]"
-			}`}
-			style={
-				slot.hasConflict
-					? undefined
-					: {
-							borderLeftWidth: "3px",
-							borderLeftColor: lecturerColor,
-							backgroundColor: `${lecturerColor}0D`,
-						}
-			}
+			className="p-2 rounded border transition-all text-left relative group h-full text-[#191c1e] hover:border-[#002045]"
+			style={{
+				borderLeftWidth: "3px",
+				borderLeftColor: lecturerColor,
+				backgroundColor: `${lecturerColor}0D`,
+			}}
 		>
 			<div className="flex justify-between items-start">
 				<p className="font-semibold text-[13px] text-[#191c1e] leading-tight">

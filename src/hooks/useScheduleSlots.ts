@@ -1,19 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { apiDelete, apiPost } from "../api";
-import type {
-	Course,
-	DayOfWeek,
-	Room,
-	ScheduleSlot,
-	SksSettings,
-} from "../types";
+import type { Course, DayOfWeek, Room, ScheduleSlot } from "../types";
 
 interface UseScheduleSlotsParams {
 	scheduleSlots: ScheduleSlot[];
 	setScheduleSlots: React.Dispatch<React.SetStateAction<ScheduleSlot[]>>;
 	rooms: Room[];
-	sksSettings: SksSettings;
 	days: DayOfWeek[];
 	timeSlots: string[];
 	setSelectedExpandedDraft: (id: string | null) => void;
@@ -27,7 +20,6 @@ export function useScheduleSlots({
 	scheduleSlots,
 	setScheduleSlots,
 	rooms,
-	sksSettings,
 	days,
 	timeSlots,
 	setSelectedExpandedDraft,
@@ -62,21 +54,6 @@ export function useScheduleSlots({
 			const roomId = targetRoomId || assignRoomId;
 			const selectedRoom = rooms.find((r) => r.id === roomId) || rooms[0];
 
-			let hasConflict = false;
-			let conflictReason = "";
-			if (sksSettings.autoConflictDetection) {
-				const existingInSlot = scheduleSlots.find(
-					(s) =>
-						s.day === day &&
-						s.timeSlot === timeSlot &&
-						s.roomId === selectedRoom.id,
-				);
-				if (existingInSlot) {
-					hasConflict = true;
-					conflictReason = `Room conflict with ${existingInSlot.courseCode}`;
-				}
-			}
-
 			const tempId = `local-${crypto.randomUUID()}`;
 
 			const slotData: ScheduleSlot = {
@@ -90,8 +67,6 @@ export function useScheduleSlots({
 				roomName: selectedRoom.name,
 				day,
 				timeSlot,
-				hasConflict,
-				conflictReason,
 			};
 
 			setScheduleSlots([...scheduleSlots, slotData]);
@@ -108,7 +83,6 @@ export function useScheduleSlots({
 			scheduleSlots,
 			setScheduleSlots,
 			rooms,
-			sksSettings,
 			days,
 			assignDay,
 			assignTimeSlot,
@@ -151,6 +125,7 @@ export function useScheduleSlots({
 						courseCode: _cc,
 						courseTitle: _ct,
 						sks: _sks,
+						roomName: _rn,
 						...body
 					} = slot;
 					return apiPost<ScheduleSlot>("/api/schedule-slots", body);
