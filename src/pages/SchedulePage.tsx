@@ -70,7 +70,7 @@ export function SchedulePage() {
 
 	const handleResetSchedule = useCallback(async () => {
 		try {
-			await apiDelete("/api/schedule-slots");
+			await apiDelete("/api/schedule-slots", { confirm: true });
 		} catch {
 			toast.warning(
 				"Could not clear server data, but local schedule has been reset",

@@ -20,10 +20,14 @@ export async function apiPut<T>(path: string, data: unknown): Promise<T> {
 	return res.json();
 }
 
-export async function apiDelete<T>(path: string): Promise<T> {
+export async function apiDelete<T>(
+	path: string,
+	body?: unknown,
+): Promise<T> {
 	const res = await fetch(path, {
 		method: "DELETE",
 		headers: JSON_HEADERS,
+		body: body != null ? JSON.stringify(body) : undefined,
 	});
 	if (!res.ok) throw new Error(`DELETE ${path} failed: ${res.status}`);
 	return res.json();
