@@ -26,7 +26,7 @@ export const SlottedCourseCard: React.FC<SlottedCourseCardProps> = ({
 		>
 			<div className="flex justify-between items-start">
 				<p className="font-semibold text-[13px] text-[#191c1e] leading-tight">
-					{slot.courseTitle}
+					{slot.courseTitle} ({slot.classLabel})
 				</p>
 				<button
 					onClick={() => onRemove(slot.id)}

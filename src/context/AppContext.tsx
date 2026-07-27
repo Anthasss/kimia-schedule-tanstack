@@ -1,6 +1,7 @@
 import type React from "react";
 import { createContext, useContext, useEffect, useState } from "react";
 import { useBreakTimes } from "../hooks/useBreakTimes";
+import { useCourseClasses } from "../hooks/useCourseClasses";
 import { useCourses } from "../hooks/useCourses";
 import { useLecturers } from "../hooks/useLecturers";
 import { useRooms } from "../hooks/useRooms";
@@ -10,6 +11,7 @@ import { useSksSettings } from "../hooks/useSksSettings";
 import type {
 	BreakTime,
 	Course,
+	CourseClass,
 	Lecturer,
 	Room,
 	ScheduleSlot,
@@ -53,6 +55,9 @@ interface AppContextType {
 
 	courses: Course[];
 	setCourses: React.Dispatch<React.SetStateAction<Course[]>>;
+
+	courseClasses: CourseClass[];
+	setCourseClasses: React.Dispatch<React.SetStateAction<CourseClass[]>>;
 
 	semesterPeriods: SemesterPeriod[];
 	setSemesterPeriods: React.Dispatch<React.SetStateAction<SemesterPeriod[]>>;
@@ -98,6 +103,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({
 	} = useSksSettings();
 	const { scheduleSlots, setScheduleSlots } = useScheduleData();
 	const { courses, setCourses } = useCourses();
+	const { courseClasses, setCourseClasses } = useCourseClasses();
 	const { semesterPeriods, setSemesterPeriods } = useSemesterPeriods();
 
 	const [showNewRecordModal, setShowNewRecordModal] = useState(false);
@@ -113,37 +119,46 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({
 
 	useEffect(() => {
 		async function fetchData() {
-			try {
-				const [
-					roomsRes,
-					breakTimesRes,
-					sksSettingsRes,
-					lecturersRes,
-					coursesRes,
-					scheduleSlotsRes,
-					semesterPeriodsRes,
-				] = await Promise.all([
-					fetch("/api/rooms").then((r) => r.json()),
-					fetch("/api/break-times").then((r) => r.json()),
-					fetch("/api/sks-settings").then((r) => r.json()),
-					fetch("/api/lecturers").then((r) => r.json()),
-					fetch("/api/courses").then((r) => r.json()),
-					fetch("/api/schedule-slots").then((r) => r.json()),
-					fetch("/api/semester-periods").then((r) => r.json()),
-				]);
+			const safeFetch = async <T,>(url: string, fallback: T): Promise<T> => {
+				try {
+					const r = await fetch(url);
+					if (!r.ok) return fallback;
+					return (await r.json()) as T;
+				} catch {
+					return fallback;
+				}
+			};
 
-				setRooms(roomsRes);
-				setBreakTimes(breakTimesRes);
-				if (sksSettingsRes) setSksSettings(sksSettingsRes);
-				setLecturers(lecturersRes);
-				setCourses(coursesRes);
-				setScheduleSlots(scheduleSlotsRes);
-				setSemesterPeriods(semesterPeriodsRes);
-			} catch (err) {
-				console.error("Failed to fetch initial data", err);
-			} finally {
-				setLoading(false);
-			}
+			const [
+				roomsRes,
+				breakTimesRes,
+				sksSettingsRes,
+				lecturersRes,
+				coursesRes,
+				courseClassesRes,
+				scheduleSlotsRes,
+				semesterPeriodsRes,
+			] = await Promise.all([
+				safeFetch<Room[]>("/api/rooms", []),
+				safeFetch<BreakTime[]>("/api/break-times", []),
+				safeFetch<SksSettings | null>("/api/sks-settings", null),
+				safeFetch<Lecturer[]>("/api/lecturers", []),
+				safeFetch<Course[]>("/api/courses", []),
+				safeFetch<CourseClass[]>("/api/course-classes", []),
+				safeFetch<ScheduleSlot[]>("/api/schedule-slots", []),
+				safeFetch<SemesterPeriod[]>("/api/semester-periods", []),
+			]);
+
+			setRooms(roomsRes);
+			setBreakTimes(breakTimesRes);
+			if (sksSettingsRes) setSksSettings(sksSettingsRes);
+			setLecturers(lecturersRes);
+			setCourses(coursesRes);
+			setCourseClasses(courseClassesRes);
+			setScheduleSlots(scheduleSlotsRes);
+			setSemesterPeriods(semesterPeriodsRes);
+
+			setLoading(false);
 		}
 		fetchData();
 	}, [
@@ -152,6 +167,7 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({
 		setSksSettings,
 		setLecturers,
 		setCourses,
+		setCourseClasses,
 		setScheduleSlots,
 		setSemesterPeriods,
 	]);
@@ -185,6 +201,8 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({
 				setScheduleSlots,
 				courses,
 				setCourses,
+				courseClasses,
+				setCourseClasses,
 				semesterPeriods,
 				setSemesterPeriods,
 				showNewRecordModal,

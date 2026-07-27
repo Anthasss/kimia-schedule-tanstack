@@ -1,8 +1,9 @@
 import type React from "react";
-import type { Course, Lecturer } from "../../types";
+import type { Course, CourseClass, Lecturer } from "../../types";
 
 interface CourseDraftCardProps {
 	course: Course;
+	classes: CourseClass[];
 	lecturers: Lecturer[];
 	isSelected: boolean;
 	onSelect: () => void;
@@ -10,14 +11,16 @@ interface CourseDraftCardProps {
 
 export const CourseDraftCard: React.FC<CourseDraftCardProps> = ({
 	course,
+	classes,
 	lecturers,
 	isSelected,
 	onSelect,
 }) => {
-	const lecturer = lecturers.find(
-		(l) => l.name === course.assignedLecturerName,
-	);
-	const lecturerColor = lecturer?.color || "#6366f1";
+	const allLecturerNames = [
+		...new Set(classes.flatMap((c) => c.assignedLecturerNames)),
+	];
+	const firstLecturer = lecturers.find((l) => l.name === allLecturerNames[0]);
+	const lecturerColor = firstLecturer?.color || "#6366f1";
 
 	return (
 		<div
@@ -36,7 +39,7 @@ export const CourseDraftCard: React.FC<CourseDraftCardProps> = ({
 			}}
 		>
 			<div className="flex justify-between items-start">
-				<div>
+				<div className="flex-1 min-w-0">
 					<div className="flex items-center gap-2">
 						<span className="text-[11px] font-bold px-1.5 py-0.5 bg-[#1a365d] text-white rounded">
 							{course.code}
@@ -44,12 +47,17 @@ export const CourseDraftCard: React.FC<CourseDraftCardProps> = ({
 						<span className="text-[12px] text-[#505f76] font-semibold">
 							{course.sks} SKS
 						</span>
+						<span className="text-[11px] text-[#74777f] bg-[#f2f4f6] px-1.5 py-0.5 rounded">
+							{classes.length} class{classes.length !== 1 ? "es" : ""}
+						</span>
 					</div>
-					<h4 className="font-semibold text-[14px] text-[#191c1e] mt-1.5 leading-tight">
+					<h4 className="font-semibold text-[14px] text-[#191c1e] mt-1.5 leading-tight truncate">
 						{course.title}
 					</h4>
-					<p className="text-[12px] text-[#43474e] mt-0.5">
-						{course.assignedLecturerName || "Unassigned"}
+					<p className="text-[12px] text-[#43474e] mt-0.5 truncate">
+						{allLecturerNames.length > 0
+							? allLecturerNames.join(", ")
+							: "Unassigned"}
 					</p>
 				</div>
 			</div>

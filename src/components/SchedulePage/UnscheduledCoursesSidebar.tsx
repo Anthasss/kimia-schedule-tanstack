@@ -12,12 +12,13 @@ import {
 } from "lucide-react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import type { Course, Lecturer } from "../../types";
+import type { Course, CourseClass, Lecturer } from "../../types";
 import { CourseDraftCard } from "./CourseDraftCard";
 
 interface UnscheduledCoursesSidebarProps {
 	unscheduledCourses: Course[];
 	filteredDraftPool: Course[];
+	courseClasses: CourseClass[];
 	lecturers: Lecturer[];
 	draftSearch: string;
 	coursesCount: number;
@@ -45,6 +46,7 @@ export const UnscheduledCoursesSidebar: React.FC<
 > = ({
 	unscheduledCourses,
 	filteredDraftPool,
+	courseClasses,
 	lecturers,
 	draftSearch,
 	coursesCount,
@@ -189,6 +191,7 @@ export const UnscheduledCoursesSidebar: React.FC<
 					<CourseDraftCard
 						key={item.id}
 						course={item}
+						classes={courseClasses.filter((c) => c.courseId === item.id)}
 						lecturers={lecturers}
 						isSelected={selectedCourseId === item.id}
 						onSelect={() => onSelectCourse(item.id)}

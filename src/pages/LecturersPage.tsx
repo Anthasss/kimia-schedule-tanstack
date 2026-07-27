@@ -13,8 +13,8 @@ export function LecturersPage() {
 	const {
 		lecturers,
 		setLecturers,
-		courses,
-		setCourses,
+		courseClasses,
+		setCourseClasses,
 		scheduleSlots,
 		setScheduleSlots,
 		handleOpenNewRecordModal,
@@ -35,20 +35,22 @@ export function LecturersPage() {
 
 	const handleDeleteLecturer = async (lecturer: Lecturer) => {
 		const isReferenced =
-			courses.some((c) => c.assignedLecturerName === lecturer.name) ||
-			scheduleSlots.some((s) => s.lecturerName === lecturer.name);
+			courseClasses.some((cl) =>
+				cl.assignedLecturerNames.includes(lecturer.name),
+			) || scheduleSlots.some((s) => s.lecturerName === lecturer.name);
 
 		if (!isReferenced) {
 			setDeletingLecturerId(lecturer.id);
 			try {
 				await apiDelete(`/api/lecturers/${lecturer.id}`);
 				setLecturers(lecturers.filter((l) => l.id !== lecturer.id));
-				setCourses(
-					courses.map((c) =>
-						c.assignedLecturerName === lecturer.name
-							? { ...c, assignedLecturerName: undefined }
-							: c,
-					),
+				setCourseClasses(
+					courseClasses.map((cl) => ({
+						...cl,
+						assignedLecturerNames: cl.assignedLecturerNames.filter(
+							(n) => n !== lecturer.name,
+						),
+					})),
 				);
 				setScheduleSlots(
 					scheduleSlots.filter((s) => s.lecturerName !== lecturer.name),
@@ -71,12 +73,13 @@ export function LecturersPage() {
 		try {
 			await apiDelete(`/api/lecturers/${deleteLecturerTarget.id}`);
 			setLecturers(lecturers.filter((l) => l.id !== deleteLecturerTarget.id));
-			setCourses(
-				courses.map((c) =>
-					c.assignedLecturerName === deleteLecturerTarget.name
-						? { ...c, assignedLecturerName: undefined }
-						: c,
-				),
+			setCourseClasses(
+				courseClasses.map((cl) => ({
+					...cl,
+					assignedLecturerNames: cl.assignedLecturerNames.filter(
+						(n) => n !== deleteLecturerTarget.name,
+					),
+				})),
 			);
 			setScheduleSlots(
 				scheduleSlots.filter(
@@ -149,7 +152,7 @@ export function LecturersPage() {
 			{deleteLecturerTarget && (
 				<DeleteLecturerModal
 					lecturer={deleteLecturerTarget}
-					courses={courses}
+					courseClasses={courseClasses}
 					scheduleSlots={scheduleSlots}
 					isConfirming={isConfirmingDelete}
 					onConfirm={confirmDeleteLecturer}

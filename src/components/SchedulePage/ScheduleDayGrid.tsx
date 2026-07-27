@@ -106,31 +106,25 @@ export const ScheduleDayGrid: React.FC<ScheduleDayGridProps> = ({
 				}
 			}
 
-			if (activeDraftItem.assignedLecturerName) {
-				const ourStart = startIdx;
-				const ourEnd = startIdx + sks;
-				const conflictingSlot = scheduleSlots.find((s) => {
-					if (
-						s.day !== day ||
-						s.lecturerName !== activeDraftItem.assignedLecturerName
-					)
-						return false;
-					const theirStart = slotRowLabels.indexOf(s.timeSlot);
-					if (theirStart === -1) return false;
-					const theirEnd = theirStart + s.sks;
-					return ourStart < theirEnd && theirStart < ourEnd;
-				});
-				if (conflictingSlot) {
-					const conflictRoomName =
-						gridRooms.find((r) => r.id === conflictingSlot.roomId)?.name ??
-						"Unknown room";
-					return `${activeDraftItem.assignedLecturerName} is already scheduled in ${conflictRoomName} at this time`;
-				}
+			const ourStart = startIdx;
+			const ourEnd = startIdx + sks;
+			const conflictingSlot = scheduleSlots.find((s) => {
+				if (s.day !== day) return false;
+				const theirStart = slotRowLabels.indexOf(s.timeSlot);
+				if (theirStart === -1) return false;
+				const theirEnd = theirStart + s.sks;
+				return ourStart < theirEnd && theirStart < ourEnd;
+			});
+			if (conflictingSlot) {
+				const conflictRoomName =
+					gridRooms.find((r) => r.id === conflictingSlot.roomId)?.name ??
+					"Unknown room";
+				return `${conflictingSlot.courseTitle} (${conflictingSlot.classLabel}) is already scheduled in ${conflictRoomName} at this time`;
 			}
 
 			return null;
 		},
-		[activeDraftItem, scheduleSlots, gridRows, slotRowLabels, day],
+		[activeDraftItem, scheduleSlots, gridRows, slotRowLabels, day, gridRooms],
 	);
 
 	const hoverValidationError = useMemo(() => {

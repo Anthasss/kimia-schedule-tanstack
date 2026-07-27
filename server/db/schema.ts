@@ -68,22 +68,31 @@ export const lecturers = pgTable(
 	(table) => [unique("lecturers_name_unique").on(table.name)],
 );
 
-export const courses = pgTable(
-	"courses",
+export const courses = pgTable("courses", {
+	id: text("id").primaryKey(),
+	code: text("code").notNull(),
+	title: text("title").notNull(),
+	sks: integer("sks").notNull(),
+	semester: text("semester").notNull().default("Both"),
+});
+
+export const courseClasses = pgTable(
+	"course_classes",
 	{
 		id: text("id").primaryKey(),
-		code: text("code").notNull(),
-		title: text("title").notNull(),
-		sks: integer("sks").notNull(),
-		semester: text("semester").notNull().default("Both"),
-		assignedLecturerName: text("assigned_lecturer_name"),
+		courseId: text("course_id").notNull(),
+		label: text("label").notNull(),
+		assignedLecturerNames: jsonb("assigned_lecturer_names")
+			.$type<string[]>()
+			.default([])
+			.notNull(),
 	},
 	(table) => [
 		foreignKey({
-			columns: [table.assignedLecturerName],
-			foreignColumns: [lecturers.name],
-			name: "courses_lecturer_fk",
-		}).onDelete("set null"),
+			columns: [table.courseId],
+			foreignColumns: [courses.id],
+			name: "course_classes_course_fk",
+		}).onDelete("cascade"),
 	],
 );
 
@@ -92,6 +101,11 @@ export const scheduleSlots = pgTable(
 	{
 		id: text("id").primaryKey(),
 		courseId: text("course_id").notNull(),
+		classId: text("class_id").notNull(),
+		classLabel: text("class_label").notNull(),
+		courseCode: text("course_code").notNull(),
+		courseTitle: text("course_title").notNull(),
+		sks: integer("sks").notNull(),
 		lecturerName: text("lecturer_name").notNull(),
 		roomId: text("room_id").notNull(),
 		day: dayOfWeekEnum("day").notNull(),
@@ -102,6 +116,11 @@ export const scheduleSlots = pgTable(
 			columns: [table.courseId],
 			foreignColumns: [courses.id],
 			name: "slots_course_fk",
+		}).onDelete("cascade"),
+		foreignKey({
+			columns: [table.classId],
+			foreignColumns: [courseClasses.id],
+			name: "slots_class_fk",
 		}).onDelete("cascade"),
 		foreignKey({
 			columns: [table.lecturerName],

@@ -61,7 +61,14 @@ export const coursesCreateSchema = z.object({
 	title: z.string().min(1),
 	sks: z.number().int().min(1),
 	semester: z.string().min(1).optional(),
-	assignedLecturerName: z.string().nullable().optional(),
+	classes: z
+		.array(
+			z.object({
+				label: z.string().min(1),
+				assignedLecturerNames: z.array(z.string()).optional(),
+			}),
+		)
+		.optional(),
 });
 
 export const coursesUpdateSchema = z.object({
@@ -69,11 +76,28 @@ export const coursesUpdateSchema = z.object({
 	title: z.string().min(1).optional(),
 	sks: z.number().int().min(1).optional(),
 	semester: z.string().min(1).optional(),
-	assignedLecturerName: z.string().nullable().optional(),
+	classes: z
+		.array(
+			z.object({
+				id: z.string().optional(),
+				label: z.string().min(1),
+				assignedLecturerNames: z.array(z.string()).optional(),
+			}),
+		)
+		.optional(),
+});
+
+export const courseClassesUpdateSchema = z.object({
+	assignedLecturerNames: z.array(z.string()),
 });
 
 export const scheduleSlotsCreateSchema = z.object({
 	courseId: z.string().min(1),
+	classId: z.string().min(1),
+	classLabel: z.string().min(1),
+	courseCode: z.string().min(1),
+	courseTitle: z.string().min(1),
+	sks: z.number().int().min(1),
 	lecturerName: z.string().min(1),
 	roomId: z.string().min(1),
 	day: z.enum([
@@ -90,6 +114,11 @@ export const scheduleSlotsCreateSchema = z.object({
 
 export const scheduleSlotsUpdateSchema = z.object({
 	courseId: z.string().min(1).optional(),
+	classId: z.string().min(1).optional(),
+	classLabel: z.string().min(1).optional(),
+	courseCode: z.string().min(1).optional(),
+	courseTitle: z.string().min(1).optional(),
+	sks: z.number().int().min(1).optional(),
 	lecturerName: z.string().min(1).optional(),
 	roomId: z.string().min(1).optional(),
 	day: z

@@ -46,10 +46,14 @@ export const EditLecturerModal: React.FC<EditLecturerModalProps> = ({
 				</h3>
 				<div className="space-y-3 text-[13px]">
 					<div>
-						<label className="block text-[#43474e] font-semibold mb-1">
+						<label
+							htmlFor="edit-lecturer-name"
+							className="block text-[#43474e] font-semibold mb-1"
+						>
 							Name
 						</label>
 						<input
+							id="edit-lecturer-name"
 							type="text"
 							value={name}
 							onChange={(e) => setName(e.target.value)}
@@ -79,12 +83,14 @@ export const EditLecturerModal: React.FC<EditLecturerModalProps> = ({
 				</div>
 				<div className="flex justify-end gap-2 pt-2">
 					<button
+						type="button"
 						onClick={onClose}
 						className="px-4 py-2 rounded text-[13px] text-[#43474e] hover:bg-[#f2f4f6] cursor-pointer"
 					>
 						Cancel
 					</button>
 					<button
+						type="button"
 						onClick={handleSave}
 						disabled={isSaving}
 						className="px-4 py-2 bg-[#002045] text-white rounded text-[13px] font-semibold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"

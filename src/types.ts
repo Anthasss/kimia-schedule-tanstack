@@ -36,7 +36,13 @@ export interface Course {
 	title: string;
 	sks: number;
 	semester: string;
-	assignedLecturerName?: string;
+}
+
+export interface CourseClass {
+	id: string;
+	courseId: string;
+	label: string;
+	assignedLecturerNames: string[];
 }
 
 export type DayOfWeek =
@@ -51,6 +57,8 @@ export type DayOfWeek =
 export interface ScheduleSlot {
 	id: string;
 	courseId: string;
+	classId: string;
+	classLabel: string;
 	courseCode: string;
 	courseTitle: string;
 	sks: number;

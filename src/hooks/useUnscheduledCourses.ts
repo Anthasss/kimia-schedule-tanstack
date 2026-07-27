@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import type { Course, ScheduleSlot } from "../types";
+import type { Course, CourseClass, ScheduleSlot } from "../types";
 
 export function useUnscheduledCourses(
 	courses: Course[],
+	courseClasses: CourseClass[],
 	scheduleSlots: ScheduleSlot[],
 	currentPeriod: { year: string; semester: 1 | 2 } | null,
 ) {
@@ -15,7 +16,10 @@ export function useUnscheduledCourses(
 		() =>
 			courses
 				.filter((c) => !scheduleSlots.some((s) => s.courseId === c.id))
-				.filter((c) => c.assignedLecturerName)
+				.filter((c) => {
+					const classes = courseClasses.filter((cl) => cl.courseId === c.id);
+					return classes.some((cl) => cl.assignedLecturerNames.length > 0);
+				})
 				.filter((c) => {
 					if (!currentPeriod) return true;
 					if (c.semester === "Both") return true;
@@ -24,20 +28,25 @@ export function useUnscheduledCourses(
 					return false;
 				})
 				.sort((a, b) => a.title.localeCompare(b.title)),
-		[courses, scheduleSlots, currentPeriod],
+		[courses, courseClasses, scheduleSlots, currentPeriod],
 	);
 
 	const filteredDraftPool = useMemo(
 		() =>
-			unscheduledCourses.filter(
-				(item) =>
-					item.code.toLowerCase().includes(draftSearch.toLowerCase()) ||
-					item.title.toLowerCase().includes(draftSearch.toLowerCase()) ||
-					item.assignedLecturerName
-						?.toLowerCase()
-						.includes(draftSearch.toLowerCase()),
-			),
-		[unscheduledCourses, draftSearch],
+			unscheduledCourses.filter((item) => {
+				const q = draftSearch.toLowerCase();
+				const matchesCourse =
+					item.code.toLowerCase().includes(q) ||
+					item.title.toLowerCase().includes(q);
+				const classes = courseClasses.filter((cl) => cl.courseId === item.id);
+				const matchesLecturer = classes.some((cl) =>
+					cl.assignedLecturerNames.some((name) =>
+						name.toLowerCase().includes(q),
+					),
+				);
+				return matchesCourse || matchesLecturer;
+			}),
+		[unscheduledCourses, courseClasses, draftSearch],
 	);
 
 	const activeDraftItem = useMemo(

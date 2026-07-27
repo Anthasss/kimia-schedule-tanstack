@@ -1,10 +1,10 @@
 import { Loader2 } from "lucide-react";
 import type React from "react";
-import type { Course, Lecturer, ScheduleSlot } from "../../types";
+import type { CourseClass, Lecturer, ScheduleSlot } from "../../types";
 
 interface DeleteLecturerModalProps {
 	lecturer: Lecturer;
-	courses: Course[];
+	courseClasses: CourseClass[];
 	scheduleSlots: ScheduleSlot[];
 	isConfirming: boolean;
 	onConfirm: () => void;
@@ -13,14 +13,14 @@ interface DeleteLecturerModalProps {
 
 export const DeleteLecturerModal: React.FC<DeleteLecturerModalProps> = ({
 	lecturer,
-	courses,
+	courseClasses,
 	scheduleSlots,
 	isConfirming,
 	onConfirm,
 	onCancel,
 }) => {
-	const affectedCourses = courses.filter(
-		(c) => c.assignedLecturerName === lecturer.name,
+	const affectedCourses = courseClasses.filter((c) =>
+		c.assignedLecturerNames.includes(lecturer.name),
 	).length;
 	const affectedSlots = scheduleSlots.filter(
 		(s) => s.lecturerName === lecturer.name,
@@ -53,12 +53,14 @@ export const DeleteLecturerModal: React.FC<DeleteLecturerModalProps> = ({
 				</div>
 				<div className="flex justify-end gap-2 pt-2">
 					<button
+						type="button"
 						onClick={onCancel}
 						className="px-4 py-2 rounded text-[13px] text-[#43474e] hover:bg-[#f2f4f6] cursor-pointer"
 					>
 						Cancel
 					</button>
 					<button
+						type="button"
 						onClick={onConfirm}
 						disabled={isConfirming}
 						className="px-4 py-2 bg-[#ba1a1a] text-white rounded text-[13px] font-semibold cursor-pointer hover:bg-[#93000a] disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"

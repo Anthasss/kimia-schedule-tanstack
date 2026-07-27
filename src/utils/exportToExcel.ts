@@ -23,7 +23,7 @@ function getSlotInfo(
 	if (!slot) return null;
 
 	const _lecturer = lecturers.find((l) => l.name === slot.lecturerName);
-	return `${slot.courseCode} - ${slot.courseTitle}\n${slot.lecturerName} (${slot.sks} SKS)`;
+	return `${slot.courseCode} - ${slot.courseTitle} (${slot.classLabel})\n${slot.lecturerName} (${slot.sks} SKS)`;
 }
 
 function isSpanningSlot(

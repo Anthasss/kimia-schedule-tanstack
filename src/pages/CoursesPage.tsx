@@ -1,57 +1,116 @@
-import { Plus, Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { apiDelete, apiPost, apiPut } from "../api";
-import { AddCourseModal } from "../components/CoursesPage/AddCourseModal";
-import { CoursesTable } from "../components/CoursesPage/CoursesTable";
-import { EditCourseModal } from "../components/CoursesPage/EditCourseModal";
+import { CourseDetailPanel } from "../components/CoursesPage/CourseDetailPanel";
+import { CoursesSidebar } from "../components/CoursesPage/CoursesSidebar";
 import { PageHeader } from "../components/Shared/PageHeader";
 import { useAppContext } from "../context/AppContext";
 import type { Course } from "../types";
 
 export function CoursesPage() {
-	const { courses, setCourses, lecturers } = useAppContext();
-	const [search, setSearch] = useState("");
-	const [showAddModal, setShowAddModal] = useState(false);
-	const [editingCourse, setEditingCourse] = useState<Course | null>(null);
-	const [deletingCourseId, setDeletingCourseId] = useState<string | null>(null);
+	const { courses, setCourses, courseClasses, setCourseClasses, lecturers } =
+		useAppContext();
+	const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+	const [isCreating, setIsCreating] = useState(false);
 
-	const filteredCourses = courses.filter((c) => {
-		const matchesSearch =
-			c.code.toLowerCase().includes(search.toLowerCase()) ||
-			c.title.toLowerCase().includes(search.toLowerCase()) ||
-			c.assignedLecturerName?.toLowerCase().includes(search.toLowerCase());
-		return matchesSearch;
-	});
+	const selectedCourse = selectedCourseId
+		? courses.find((c) => c.id === selectedCourseId) || null
+		: null;
+	const selectedClasses = selectedCourseId
+		? courseClasses.filter((c) => c.courseId === selectedCourseId)
+		: [];
 
-	const handleAddCourses = async (newCourses: Omit<Course, "id">[]) => {
+	const handleAddCourse = () => {
+		setSelectedCourseId(null);
+		setIsCreating(true);
+	};
+
+	const handleSelectCourse = (id: string | null) => {
+		setIsCreating(false);
+		setSelectedCourseId(id);
+	};
+
+	const handleCancel = () => {
+		setIsCreating(false);
+		setSelectedCourseId(null);
+	};
+
+	const handleCreate = async (
+		courseData: Omit<Course, "id">,
+		classes: { label: string; assignedLecturerNames: string[] }[],
+	) => {
 		try {
-			const created = await Promise.all(
-				newCourses.map((c) => apiPost<Course>("/api/courses", c)),
-			);
-			setCourses([...courses, ...created]);
-			toast.success(`${newCourses.length} courses created`);
-			return true;
+			const result = await apiPost<
+				Course & {
+					classes: {
+						id: string;
+						courseId: string;
+						label: string;
+						assignedLecturerNames: string[];
+					}[];
+				}
+			>("/api/courses", { ...courseData, classes });
+
+			setCourses([...courses, result]);
+			setCourseClasses([...courseClasses, ...result.classes]);
+			setIsCreating(false);
+			setSelectedCourseId(result.id);
+			toast.success("Course created");
 		} catch (err) {
 			console.error(err);
-			toast.error("Failed to create courses");
-			return false;
+			toast.error("Failed to create course");
 		}
 	};
 
-	const handleDeleteCourse = async (id: string) => {
-		if (confirm("Delete course from catalog?")) {
-			setDeletingCourseId(id);
-			try {
-				await apiDelete(`/api/courses/${id}`);
-				setCourses(courses.filter((c) => c.id !== id));
-				toast.success("Course deleted");
-			} catch (err) {
-				console.error(err);
-				toast.error("Failed to delete course");
-			} finally {
-				setDeletingCourseId(null);
-			}
+	const handleSave = async (
+		course: Course,
+		updatedClasses: {
+			id?: string;
+			label: string;
+			assignedLecturerNames: string[];
+		}[],
+	) => {
+		try {
+			const result = await apiPut<
+				Course & {
+					classes: {
+						id: string;
+						courseId: string;
+						label: string;
+						assignedLecturerNames: string[];
+					}[];
+				}
+			>(`/api/courses/${course.id}`, {
+				title: course.title,
+				sks: course.sks,
+				semester: course.semester,
+				classes: updatedClasses,
+			});
+
+			setCourses(courses.map((c) => (c.id === result.id ? result : c)));
+			setCourseClasses([
+				...courseClasses.filter((c) => c.courseId !== result.id),
+				...result.classes,
+			]);
+			toast.success("Course updated");
+		} catch (err) {
+			console.error(err);
+			toast.error("Failed to update course");
+		}
+	};
+
+	const handleDelete = async (id: string) => {
+		if (!confirm("Delete this course and all its class sections?")) return;
+		try {
+			await apiDelete(`/api/courses/${id}`);
+			setCourses(courses.filter((c) => c.id !== id));
+			setCourseClasses(courseClasses.filter((c) => c.courseId !== id));
+			setSelectedCourseId(null);
+			setIsCreating(false);
+			toast.success("Course deleted");
+		} catch (err) {
+			console.error(err);
+			toast.error("Failed to delete course");
 		}
 	};
 
@@ -59,68 +118,34 @@ export function CoursesPage() {
 		<div className="flex flex-col flex-1 min-h-0 gap-6">
 			<PageHeader
 				title="Courses"
-				subtitle="Manage courses, credits, and instructor assignments."
-				actions={
-					<>
-						<div className="relative">
-							<Search className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[#43474e] h-[16px] w-[16px]" />
-							<input
-								type="text"
-								value={search}
-								onChange={(e) => setSearch(e.target.value)}
-								placeholder="Search code, title, instructor..."
-								className="bg-white border border-[#c4c6cf] rounded-md py-2 pl-8 pr-3 text-[13px] text-[#191c1e] w-64 focus:ring-1 focus:ring-[#002045] outline-none"
-							/>
-						</div>
-						<button
-							onClick={() => setShowAddModal(true)}
-							className="bg-[#002045] text-white px-4 py-2 rounded-lg font-semibold text-[12px] flex items-center gap-2 hover:bg-opacity-90 active:scale-95 transition-all shadow-sm cursor-pointer"
-						>
-							<Plus className="h-[18px] w-[18px]" />
-							<span>Add Course</span>
-						</button>
-					</>
-				}
+				subtitle="Manage courses, credits, class sections, and instructor assignments."
 			/>
 
-			<CoursesTable
-				courses={filteredCourses}
-				onEditCourse={setEditingCourse}
-				onDeleteCourse={handleDeleteCourse}
-				deletingCourseId={deletingCourseId}
-			/>
+			<div className="flex flex-1 min-h-0 gap-6">
+				<div className="flex-1 min-w-0 bg-white border border-[#c4c6cf] rounded-xl p-6 shadow-2xs overflow-y-auto custom-scrollbar">
+					<CourseDetailPanel
+						course={selectedCourse}
+						classes={selectedClasses}
+						lecturers={lecturers}
+						isCreating={isCreating}
+						onSave={handleSave}
+						onCreate={handleCreate}
+						onDelete={handleDelete}
+						onCancel={handleCancel}
+					/>
+				</div>
 
-			{showAddModal && (
-				<AddCourseModal
-					lecturers={lecturers}
-					onAdd={handleAddCourses}
-					onClose={() => setShowAddModal(false)}
-				/>
-			)}
-
-			{editingCourse && (
-				<EditCourseModal
-					course={editingCourse}
-					lecturers={lecturers}
-					onSave={async (updated) => {
-						try {
-							const saved = await apiPut<Course>(`/api/courses/${updated.id}`, {
-								title: updated.title,
-								sks: updated.sks,
-								semester: updated.semester,
-								assignedLecturerName: updated.assignedLecturerName,
-							});
-							setCourses(courses.map((c) => (c.id === saved.id ? saved : c)));
-							setEditingCourse(null);
-							toast.success("Course updated");
-						} catch (err) {
-							console.error(err);
-							toast.error("Failed to update course");
-						}
-					}}
-					onClose={() => setEditingCourse(null)}
-				/>
-			)}
+				<div className="w-80 shrink-0 bg-white border border-[#c4c6cf] rounded-xl p-5 shadow-2xs flex flex-col min-h-0">
+					<CoursesSidebar
+						courses={courses}
+						courseClasses={courseClasses}
+						lecturers={lecturers}
+						selectedCourseId={selectedCourseId}
+						onSelectCourse={handleSelectCourse}
+						onAddCourse={handleAddCourse}
+					/>
+				</div>
+			</div>
 		</div>
 	);
 }

@@ -1,7 +1,7 @@
 import { createError, readBody } from "h3";
 import { defineHandler } from "nitro";
 import { db } from "../db/index";
-import { courses } from "../db/schema";
+import { courseClasses, courses } from "../db/schema";
 import { coursesCreateSchema } from "./_schemas";
 
 export default defineHandler(async (event) => {
@@ -15,23 +15,34 @@ export default defineHandler(async (event) => {
 		});
 	}
 	try {
-		const id = crypto.randomUUID();
+		const courseId = crypto.randomUUID();
+		const { classes, ...courseData } = result.data;
+
 		const inserted = await db
 			.insert(courses)
-			.values({ ...result.data, id })
+			.values({ ...courseData, id: courseId })
 			.returning();
-		return inserted[0];
+
+		let createdClasses: { id: string; courseId: string; label: string; assignedLecturerNames: string[] }[] = [];
+		if (classes && classes.length > 0) {
+			const classRows = classes.map((c) => ({
+				id: crypto.randomUUID(),
+				courseId,
+				label: c.label,
+				assignedLecturerNames: c.assignedLecturerNames ?? [],
+			}));
+			createdClasses = await db
+				.insert(courseClasses)
+				.values(classRows)
+				.returning();
+		}
+
+		return { ...inserted[0], classes: createdClasses };
 	} catch (e: unknown) {
 		const code =
 			typeof e === "object" && e !== null && "code" in e
 				? (e as { code: string }).code
 				: undefined;
-		if (code === "23503") {
-			throw createError({
-				statusCode: 400,
-				statusMessage: "The referenced lecturer does not exist",
-			});
-		}
 		if (code === "23505") {
 			throw createError({
 				statusCode: 409,

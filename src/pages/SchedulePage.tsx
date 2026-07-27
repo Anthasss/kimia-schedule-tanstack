@@ -29,6 +29,7 @@ export function SchedulePage() {
 		scheduleSlots,
 		setScheduleSlots,
 		courses,
+		courseClasses,
 		lecturers,
 		sksSettings,
 		setSksSettings,
@@ -96,7 +97,12 @@ export function SchedulePage() {
 		unscheduledCourses,
 		filteredDraftPool,
 		activeDraftItem,
-	} = useUnscheduledCourses(courses, scheduleSlots, currentPeriod);
+	} = useUnscheduledCourses(
+		courses,
+		courseClasses,
+		scheduleSlots,
+		currentPeriod,
+	);
 
 	const {
 		placeDraftOnGrid,
@@ -113,6 +119,7 @@ export function SchedulePage() {
 		rooms,
 		days,
 		timeSlots,
+		courseClasses,
 		setSelectedExpandedDraft,
 		pendingAdds,
 		setPendingAdds,
@@ -137,6 +144,7 @@ export function SchedulePage() {
 				<UnscheduledCoursesSidebar
 					unscheduledCourses={unscheduledCourses}
 					filteredDraftPool={filteredDraftPool}
+					courseClasses={courseClasses}
 					lecturers={lecturers}
 					draftSearch={draftSearch}
 					coursesCount={courses.length}

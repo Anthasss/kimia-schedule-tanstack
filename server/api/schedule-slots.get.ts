@@ -8,9 +8,11 @@ export default defineHandler(async () => {
 		.select({
 			id: scheduleSlots.id,
 			courseId: scheduleSlots.courseId,
-			courseCode: courses.code,
-			courseTitle: courses.title,
-			sks: courses.sks,
+			classId: scheduleSlots.classId,
+			classLabel: scheduleSlots.classLabel,
+			courseCode: scheduleSlots.courseCode,
+			courseTitle: scheduleSlots.courseTitle,
+			sks: scheduleSlots.sks,
 			lecturerName: scheduleSlots.lecturerName,
 			roomId: scheduleSlots.roomId,
 			roomName: rooms.name,
@@ -18,7 +20,6 @@ export default defineHandler(async () => {
 			timeSlot: scheduleSlots.timeSlot,
 		})
 		.from(scheduleSlots)
-		.leftJoin(courses, eq(scheduleSlots.courseId, courses.id))
 		.leftJoin(rooms, eq(scheduleSlots.roomId, rooms.id));
 	return rows;
 });

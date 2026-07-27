@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { apiDelete, apiPost } from "../api";
-import type { Course, DayOfWeek, Room, ScheduleSlot } from "../types";
+import type {
+	Course,
+	CourseClass,
+	DayOfWeek,
+	Room,
+	ScheduleSlot,
+} from "../types";
 
 interface UseScheduleSlotsParams {
 	scheduleSlots: ScheduleSlot[];
@@ -9,6 +15,7 @@ interface UseScheduleSlotsParams {
 	rooms: Room[];
 	days: DayOfWeek[];
 	timeSlots: string[];
+	courseClasses: CourseClass[];
 	setSelectedExpandedDraft: (id: string | null) => void;
 	pendingAdds: ScheduleSlot[];
 	setPendingAdds: React.Dispatch<React.SetStateAction<ScheduleSlot[]>>;
@@ -22,6 +29,7 @@ export function useScheduleSlots({
 	rooms,
 	days,
 	timeSlots,
+	courseClasses,
 	setSelectedExpandedDraft,
 	pendingAdds,
 	setPendingAdds,
@@ -54,15 +62,21 @@ export function useScheduleSlots({
 			const roomId = targetRoomId || assignRoomId;
 			const selectedRoom = rooms.find((r) => r.id === roomId) || rooms[0];
 
+			const classes = courseClasses.filter((c) => c.courseId === course.id);
+			const firstClass = classes[0];
+			const lecturerName = firstClass?.assignedLecturerNames[0] || "Unassigned";
+
 			const tempId = `local-${crypto.randomUUID()}`;
 
 			const slotData: ScheduleSlot = {
 				id: tempId,
 				courseId: course.id,
+				classId: firstClass?.id || "",
+				classLabel: firstClass?.label || "A",
 				courseCode: course.code,
 				courseTitle: course.title,
 				sks: course.sks,
-				lecturerName: course.assignedLecturerName || "Unassigned",
+				lecturerName,
 				roomId: selectedRoom.id,
 				roomName: selectedRoom.name,
 				day,
@@ -87,6 +101,7 @@ export function useScheduleSlots({
 			assignDay,
 			assignTimeSlot,
 			assignRoomId,
+			courseClasses,
 			setSelectedExpandedDraft,
 			setPendingAdds,
 		],
@@ -126,6 +141,7 @@ export function useScheduleSlots({
 						courseTitle: _ct,
 						sks: _sks,
 						roomName: _rn,
+						classLabel: _cl,
 						...body
 					} = slot;
 					return apiPost<ScheduleSlot>("/api/schedule-slots", body);
