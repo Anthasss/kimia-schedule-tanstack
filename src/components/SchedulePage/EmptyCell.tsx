@@ -1,52 +1,54 @@
-import { PlusCircle } from 'lucide-react';
-import React from 'react';
-import type { Course } from '../../types';
+import { PlusCircle } from "lucide-react";
+import type React from "react";
+import type { Course } from "../../types";
 
 interface EmptyCellProps {
-  activeDraftItem: Course | null;
-  onPlace: () => void;
-  onMouseEnter: () => void;
-  onMouseLeave: () => void;
-  isInHoverSpan: boolean;
-  isFirstInSpan: boolean;
-  hasError?: boolean;
+	activeDraftItem: Course | null;
+	onPlace: () => void;
+	onMouseEnter: () => void;
+	onMouseLeave: () => void;
+	isInHoverSpan: boolean;
+	isFirstInSpan: boolean;
+	hasError?: boolean;
 }
 
 export const EmptyCell: React.FC<EmptyCellProps> = ({
-  activeDraftItem,
-  onPlace,
-  onMouseEnter,
-  onMouseLeave,
-  isInHoverSpan,
-  isFirstInSpan,
-  hasError,
+	activeDraftItem,
+	onPlace,
+	onMouseEnter,
+	onMouseLeave,
+	isInHoverSpan,
+	isFirstInSpan,
+	hasError,
 }) => {
-  return (
-    <div
-      onClick={onPlace}
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
-      className={`h-full rounded border border-dashed flex items-center justify-center transition-all cursor-pointer ${
-        isInHoverSpan
-          ? hasError
-            ? 'border-[#ba1a1a] bg-[#ffdad6]/10'
-            : 'border-[#002045] bg-[#002045]/5'
-          : activeDraftItem
-            ? 'border-[#002045]/20 hover:border-[#002045] hover:bg-[#002045]/5'
-            : 'border-transparent hover:border-[#c4c6cf] hover:bg-[#f2f4f6]'
-      }`}
-      title={
-        activeDraftItem
-          ? `Click to place ${activeDraftItem.code} (${activeDraftItem.sks} SKS) here`
-          : 'Click to select slot'
-      }
-    >
-      {activeDraftItem && isFirstInSpan && (
-        <span className={`text-[11px] font-semibold flex items-center gap-1 ${hasError ? 'text-[#ba1a1a]' : 'text-[#002045]'}`}>
-          <PlusCircle className="h-[15px] w-[15px]" />
-          <span>Place {activeDraftItem.code}</span>
-        </span>
-      )}
-    </div>
-  );
+	return (
+		<div
+			onClick={onPlace}
+			onMouseEnter={onMouseEnter}
+			onMouseLeave={onMouseLeave}
+			className={`h-full rounded border border-dashed flex items-center justify-center transition-all cursor-pointer ${
+				isInHoverSpan
+					? hasError
+						? "border-[#ba1a1a] bg-[#ffdad6]/10"
+						: "border-[#002045] bg-[#002045]/5"
+					: activeDraftItem
+						? "border-[#002045]/20 hover:border-[#002045] hover:bg-[#002045]/5"
+						: "border-transparent hover:border-[#c4c6cf] hover:bg-[#f2f4f6]"
+			}`}
+			title={
+				activeDraftItem
+					? `Click to place ${activeDraftItem.code} (${activeDraftItem.sks} SKS) here`
+					: "Click to select slot"
+			}
+		>
+			{activeDraftItem && isFirstInSpan && (
+				<span
+					className={`text-[11px] font-semibold flex items-center gap-1 ${hasError ? "text-[#ba1a1a]" : "text-[#002045]"}`}
+				>
+					<PlusCircle className="h-[15px] w-[15px]" />
+					<span>Place {activeDraftItem.code}</span>
+				</span>
+			)}
+		</div>
+	);
 };

@@ -1,5 +1,5 @@
-import { defineHandler } from 'nitro';
+import { defineHandler } from "nitro";
 
 export default defineHandler(async () => {
-  return { status: 'ok' };
+	return { status: "ok" };
 });

@@ -1,67 +1,65 @@
 export interface Room {
-  id: string;
-  name: string;
+	id: string;
+	name: string;
 }
 
 export interface BreakTime {
-  id: string;
-  name: string;
-  startTime: string;
-  endTime: string;
+	id: string;
+	name: string;
+	startTime: string;
+	endTime: string;
 }
 
 export interface SemesterPeriod {
-  id: string;
-  year: string;
-  semester: number;
+	id: string;
+	year: string;
+	semester: number;
 }
 
 export interface SksSettings {
-  durationPerSks: number;
-  autoConflictDetection: boolean;
-  activeDays?: DayOfWeek[];
-  dayStartTime?: string;
-  dayEndTime?: string;
-  currentPeriodId?: string | null;
+	durationPerSks: number;
+	autoConflictDetection: boolean;
+	activeDays?: DayOfWeek[];
+	dayStartTime?: string;
+	dayEndTime?: string;
+	currentPeriodId?: string | null;
 }
 
 export interface Lecturer {
-  id: string;
-  name: string;
-  color: string;
+	id: string;
+	name: string;
+	color: string;
 }
 
 export interface Course {
-  id: string;
-  code: string;
-  title: string;
-  sks: number;
-  semester: string;
-  assignedLecturerName?: string;
+	id: string;
+	code: string;
+	title: string;
+	sks: number;
+	semester: string;
+	assignedLecturerName?: string;
 }
 
 export type DayOfWeek =
-  | 'Monday'
-  | 'Tuesday'
-  | 'Wednesday'
-  | 'Thursday'
-  | 'Friday'
-  | 'Saturday'
-  | 'Sunday';
+	| "Monday"
+	| "Tuesday"
+	| "Wednesday"
+	| "Thursday"
+	| "Friday"
+	| "Saturday"
+	| "Sunday";
 
 export interface ScheduleSlot {
-  id: string;
-  courseId: string;
-  courseCode: string;
-  courseTitle: string;
-  sks: number;
-  lecturerName: string;
-  roomId: string;
-  roomName: string;
-  day: DayOfWeek;
-  timeSlot: string;
-  hasConflict?: boolean;
-  conflictReason?: string;
+	id: string;
+	courseId: string;
+	courseCode: string;
+	courseTitle: string;
+	sks: number;
+	lecturerName: string;
+	roomId: string;
+	roomName: string;
+	day: DayOfWeek;
+	timeSlot: string;
+	hasConflict?: boolean;
+	conflictReason?: string;
 }
-
-

@@ -1,10 +1,15 @@
-import { useMemo } from 'react';
-import type { SksSettings, BreakTime } from '../types';
-import { computeTimeSlots } from '../utils/scheduleTimeSlots';
+import { useMemo } from "react";
+import type { BreakTime, SksSettings } from "../types";
+import { computeTimeSlots } from "../utils/scheduleTimeSlots";
 
-export type { GridRow } from '../utils/scheduleTimeSlots';
-export type { ComputedTimeSlots } from '../utils/scheduleTimeSlots';
+export type { ComputedTimeSlots, GridRow } from "../utils/scheduleTimeSlots";
 
-export function useScheduleTimeSlots(sksSettings: SksSettings, breakTimes: BreakTime[]) {
-  return useMemo(() => computeTimeSlots(sksSettings, breakTimes), [sksSettings, breakTimes]);
+export function useScheduleTimeSlots(
+	sksSettings: SksSettings,
+	breakTimes: BreakTime[],
+) {
+	return useMemo(
+		() => computeTimeSlots(sksSettings, breakTimes),
+		[sksSettings, breakTimes],
+	);
 }

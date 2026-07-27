@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import type { Course } from '../types';
+import { useState } from "react";
+import type { Course } from "../types";
 
 export function useCourses() {
-  const [courses, setCourses] = useState<Course[]>([]);
+	const [courses, setCourses] = useState<Course[]>([]);
 
-  return { courses, setCourses };
+	return { courses, setCourses };
 }
